@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="claude:viewport-fit-sides" content="cover">
+    <meta name="claude:search" content="30分钟上手：用大模型与代码制作视频的完整工作流教程。包含轻量、中量、重量级不同规模的工具链选型，底层原理与核心生态介绍，以及完整落地的行动指南。">
+    <title>AI 视频工作流指南</title>
+    <style>
+        :root {
+            /* Light theme tokens */
+            --bg: #FAFAFA;
+            --bg-card: #FFFFFF;
+            --bg-code: #F4F4F5;
+            --fg: #18181B;
+            --fg-muted: #52525B;
+            --accent: #2563EB; /* Blue */
+            --accent-bg: #EFF6FF;
+            --border: #E4E4E7;
+            
+            --tag-green-bg: #DCFCE7;
+            --tag-green-fg: #166534;
+            --tag-orange-bg: #FFEDD5;
+            --tag-orange-fg: #9A3412;
+            --tag-blue-bg: #DBEAFE;
+            --tag-blue-fg: #1E40AF;
+
+            --radius: 12px;
+            --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root:not([data-theme="light"]) {
+                --bg: #09090B;
+                --bg-card: #18181B;
+                --bg-code: #27272A;
+                --fg: #FAFAFA;
+                --fg-muted: #A1A1AA;
+                --accent: #3B82F6;
+                --accent-bg: #1E3A8A;
+                --border: #3F3F46;
+                
+                --tag-green-bg: #064E3B;
+                --tag-green-fg: #34D399;
+                --tag-orange-bg: #7C2D12;
+                --tag-orange-fg: #FDBA74;
+                --tag-blue-bg: #1E3A8A;
+                --tag-blue-fg: #93C5FD;
+                
+                color-scheme: dark;
+            }
+        }
+
+        :root[data-theme="dark"] {
+            --bg: #09090B;
+            --bg-card: #18181B;
+            --bg-code: #27272A;
+            --fg: #FAFAFA;
+            --fg-muted: #A1A1AA;
+            --accent: #3B82F6;
+            --accent-bg: #1E3A8A;
+            --border: #3F3F46;
+            
+            --tag-green-bg: #064E3B;
+            --tag-green-fg: #34D399;
+            --tag-orange-bg: #7C2D12;
+            --tag-orange-fg: #FDBA74;
+            --tag-blue-bg: #1E3A8A;
+            --tag-blue-fg: #93C5FD;
+            
+            color-scheme: dark;
+        }
+
+        /* Reset & Base */
+        * { box-sizing: border-box; }
+        [hidden] { display: none !important; }
+        img { max-width: 100%; height: auto; }
+        
+        body {
+            margin: 0;
+            padding: 0;
+            padding-block: max(env(safe-area-inset-top, 0px), 32px) max(env(safe-area-inset-bottom, 0px), 48px);
+            background: var(--bg);
+            color: var(--fg);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding-left: max(16px, env(safe-area-inset-left, 0px));
+            padding-right: max(16px, env(safe-area-inset-right, 0px));
+        }
+
+        /* Typography */
+        h1, h2, h3 {
+            line-height: 1.2;
+            margin-top: 2em;
+            margin-bottom: 0.5em;
+            letter-spacing: -0.02em;
+            text-wrap: balance;
+        }
+        
+        h1 { font-size: clamp(2rem, 5vw, 3rem); font-weight: 800; margin-top: 1em; }
+        h2 { font-size: 1.75rem; font-weight: 700; border-bottom: 1px solid var(--border); padding-bottom: 0.3em; }
+        h3 { font-size: 1.25rem; font-weight: 600; }
+        
+        p { margin-top: 0; margin-bottom: 1.5em; }
+        
+        .lead {
+            font-size: 1.125rem;
+            color: var(--fg-muted);
+            margin-bottom: 2em;
+        }
+
+        /* Layout & Components */
+        .hero {
+            text-align: center;
+            padding-block: 2rem;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+
+        .card h3 {
+            margin-top: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .tag {
+            display: inline-block;
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 0.2em 0.6em;
+            border-radius: 99px;
+            margin-bottom: 0.5em;
+            vertical-align: middle;
+        }
+        .tag.green { background: var(--tag-green-bg); color: var(--tag-green-fg); }
+        .tag.orange { background: var(--tag-orange-bg); color: var(--tag-orange-fg); }
+        .tag.blue { background: var(--tag-blue-bg); color: var(--tag-blue-fg); }
+
+        ul, ol { padding-left: 1.5em; margin-bottom: 1.5em; }
+        li { margin-bottom: 0.5em; }
+
+        .callout {
+            background: var(--accent-bg);
+            border-left: 4px solid var(--accent);
+            padding: 1.25rem;
+            border-radius: 0 var(--radius) var(--radius) 0;
+            margin: 2rem 0;
+        }
+        .callout p:last-child { margin-bottom: 0; }
+
+        code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.875em;
+            background: var(--bg-code);
+            padding: 0.2em 0.4em;
+            border-radius: 4px;
+        }
+        
+        pre code {
+            display: block;
+            padding: 1rem;
+            overflow-x: auto;
+            line-height: 1.4;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 2rem;
+            font-size: 0.875rem;
+        }
+        th, td {
+            text-align: left;
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+        th { font-weight: 600; background: var(--bg-code); }
+        .table-wrap { overflow-x: auto; }
+
+        .number-step {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 1.5em;
+            height: 1.5em;
+            background: var(--accent);
+            color: white;
+            border-radius: 50%;
+            font-size: 0.875em;
+            font-weight: bold;
+            margin-right: 0.5em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="hero">
+            <h1>用大模型与代码制作视频</h1>
+            <p class="lead">30 分钟上手：从底层原理到工具选型的完整工作流指南</p>
+        </div>
+
+        <div class="callout">
+            <strong>底层原理澄清：</strong> 大语言模型（如 Claude Opus/Sonnet、GPT、Kimi 等）<strong>不能直接生成视频文件（MP4）</strong>。其输出本质是文字和代码。<br><br>
+            <strong>真正的实现路径：</strong> 先由 AI 编写网页或动画代码，定义每一秒要呈现的画面，接着用 Playwright 在后台将网页逐帧截图，最后使用 FFmpeg 把数千张图片与音频合成为最终的 MP4 文件。
+        </div>
+
+        <h2>一、7 类代码方案：按想要的画面风格选择</h2>
+        <p>画面风格决定了你需要让大模型写哪种代码：</p>
+        <div class="grid-2">
+            <div class="card">
+                <h3>HTML/CSS/SVG</h3>
+                <p>适合：软件产品宣传片、界面动效丝滑展示、数据可视化。</p>
+            </div>
+            <div class="card">
+                <h3>JS + Canvas 2D</h3>
+                <p>适合：像素风动画、扁平插画、二维线条与几何体构建。</p>
+            </div>
+            <div class="card">
+                <h3>WebGL 着色器</h3>
+                <p>适合：扫描线、胶片颗粒、水面反光、发光粒子等复杂质感（常叠加在 Canvas 上）。</p>
+            </div>
+            <div class="card">
+                <h3>Three.js (3D场景)</h3>
+                <p>适合：镜头可推拉环绕的 360° 产品展示、立体 Logo、粒子云。</p>
+            </div>
+            <div class="card">
+                <h3>Manim (Python)</h3>
+                <p>适合：3Blue1Brown 同款，专注数学公式、坐标系与严谨的几何变换。</p>
+            </div>
+            <div class="card">
+                <h3>p5.js + p5.brush</h3>
+                <p>适合：彩铅、水彩、蜡笔，模拟手绘笔刷与纸张纹理感。</p>
+            </div>
+        </div>
+
+        <h2>二、不同规模的工具链选型 (Scale)</h2>
+        <p>做视频切忌一上来就搭最重的流水线。根据你的日出片量，按需加载 GitHub 上的开源工具（Agent Skills）。</p>
+
+        <div class="card" style="margin-bottom: 1.5rem">
+            <h3><span class="tag green">轻量级</span> 先提效，不折腾 (1-3条/天)</h3>
+            <p><strong>适用场景：</strong> 口播、Vlog、先验证选题与跑通账号的人。<br>
+            <strong>核心工具：</strong></p>
+            <ul>
+                <li><code>video-use</code>：AI 替你粗剪、去水去空白。</li>
+                <li><code>media-download</code>：根据指令自动寻找并下载背景素材。</li>
+            </ul>
+        </div>
+
+        <div class="card" style="margin-bottom: 1.5rem">
+            <h3><span class="tag orange">中量级</span> 开始做动效和讲解 (3-10条/天)</h3>
+            <p><strong>适用场景：</strong> 知识讲解、产品演示、需要画面产生逻辑变化的账号。<br>
+            <strong>核心工具：</strong></p>
+            <ul>
+                <li><code>Manim</code>：Python 纯逻辑驱动的图形讲解。</li>
+                <li><code>HyperFrames</code>：一句话生成轻巧的 Web 动效视频（基于 HTML/CSS，不需要庞大构建链）。</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h3><span class="tag blue">重量级</span> 上流水线，批量出片 (10+条/天)</h3>
+            <p><strong>适用场景：</strong> 矩阵号、系列栏目、团队协作，从脚本拆解到成片一条龙。<br>
+            <strong>核心工具：</strong></p>
+            <ul>
+                <li><code>Remotion Skills</code>：以 React/TypeScript 为底座，用代码完全掌控每一帧、时间轴组合、文字转语音，批量产出套路化视频。</li>
+                <li><code>claude-video</code>：让 AI 逐帧“看”爆款视频，逆向拆解其分镜逻辑，再写成代码复刻。</li>
+            </ul>
+        </div>
+
+        <h2>三、大模型分工策略（基于可用模型列表）</h2>
+        <p>视频制作（特别是写动画代码和多模态对齐）极其消耗 Token。如果你在企业内有额度分组，请参考以下实战分工：</p>
+        
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>环节</th>
+                        <th>推荐使用的模型</th>
+                        <th>原因</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>架构/推导</strong></td>
+                        <td>DeepSeek-R1 / Gemini 3.1 Pro (不限量组)</td>
+                        <td>长逻辑链稳定，适合算 Manim 的坐标和运镜数学逻辑。</td>
+                    </tr>
+                    <tr>
+                        <td><strong>代码循环</strong><br>(写-渲染-修错)</td>
+                        <td>Kimi k3.1-pro / Qwen 4 Max (不限量组)</td>
+                        <td>上下文长，适合全量替换复杂的 React/Remotion 组件，反复试错不心疼。</td>
+                    </tr>
+                    <tr>
+                        <td><strong>视觉定稿</strong></td>
+                        <td>Claude Sonnet 5.5 / Opus 5.5 (配额组)</td>
+                        <td>SVG 与 CSS 美感极佳，在动画“不好看”时，丢给 Claude 调参数。</td>
+                    </tr>
+                    <tr>
+                        <td><strong>生图素材</strong></td>
+                        <td>GPT-image-2.6 (配额组) / Nano Banana 2</td>
+                        <td>为 HyperFrames/Remotion 生成缺乏实拍感的背景或插画，垫在代码渲染的内容底层。</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h2>四、从零到成片的标准化流程</h2>
+        <p>无论是使用 Remotion 还是 Python，AI 自动剪辑的核心流程（Agent Workflow）基本一致：</p>
+
+        <ol>
+            <li><strong><span class="number-step">1</span>需求理解与分镜设定</strong><br>
+                输入需求：“把这段讲解做成 60 秒竖屏视频”。AI 首先写出脚本，并将画面划分为具体的分镜表（第0-5秒显示标题，第5-15秒镜头拉近...）。
+            </li>
+            <li><strong><span class="number-step">2</span>资产生成 (Asset Gen)</strong><br>
+                AI 调用语音合成（TTS/Scipy/Numpy）把脚本文本转为音频，提取准确的时间戳字幕（Faster-whisper）；同时调用生图 API 准备好背景插图。
+            </li>
+            <li><strong><span class="number-step">3</span>代码编写与编排</strong><br>
+                模型编写 HTML/React 或 Python 渲染代码。把第一步的分镜、第二步的音频和图片路径，映射到时间轴坐标上。
+            </li>
+            <li><strong><span class="number-step">4</span>渲染与自检</strong><br>
+                在后台执行 <code>npx remotion render</code> 或 <code>manim -pql</code>。此时最好配合 Playwright MCP，让大模型“看”一眼前几秒的抽帧截图，检查文字是否超出版心或被遮挡，没问题再渲染全局。
+            </li>
+            <li><strong><span class="number-step">5</span>合成输出</strong><br>
+                底层触发 FFmpeg，将画面流与音频轨道 mux 封装为最终的 MP4 文件。
+            </li>
+        </ol>
+
+        <div class="callout">
+            <strong>开始行动：</strong> 如果你完全没有经验，建议先从安装 <code>awesome-opus5-5-videos</code> 这个开源案例库开始，复制别人调教好的 Prompt，跑通你的第一支 12 秒小短片。当你觉得效果满意了，再去挑战 120 秒的全流程流水线。
+        </div>
+    </div>
+</body>
+</html>
