@@ -347,6 +347,34 @@
         <div class="callout">
             <strong>开始行动：</strong> 如果你完全没有经验，建议先从安装 <code>awesome-opus5-5-videos</code> 这个开源案例库开始，复制别人调教好的 Prompt，跑通你的第一支 12 秒小短片。当你觉得效果满意了，再去挑战 120 秒的全流程流水线。
         </div>
+
+        <h2>五、如何使用原生视频引擎制作带配音的视频</h2>
+        <p>我们为你准备了一个不依赖复杂框架、直接使用 HTML+Playwright+FFmpeg 的“原生视频引擎”。以下是完整的使用流程：</p>
+
+        <ol>
+            <li><strong><span class="number-step">1</span>获取工具库</strong><br>
+                在本地终端执行克隆命令：
+                <pre><code>git clone https://github.com/YZY-xiaoyuer/ai-agents-capability.git
+cd ai-agents-capability</code></pre>
+            </li>
+            <li><strong><span class="number-step">2</span>执行一键安装脚本</strong><br>
+                进入 <code>tools</code> 目录并执行安装脚本，这会自动安装包括 Node.js、Playwright 和 FFmpeg 等基础渲染依赖：
+                <pre><code>cd tools/
+./install_video_env.sh</code></pre>
+            </li>
+            <li><strong><span class="number-step">3</span>生成语音配音与修改动画 (AI 辅助)</strong><br>
+                进入引擎目录 <code>tools/native-video-engine/</code>。你可以要求大模型使用 <code>edge-tts</code> 生成音频，例如：
+                <pre><code>pip3 install edge-tts
+edge-tts --voice zh-CN-XiaoxiaoNeural --text "欢迎使用原生视频引擎。" --write-media voice.mp3</code></pre>
+                同时，要求大模型修改 <code>index.html</code>，在全局注入的 <code>window.timelineUpdate(ms)</code> 函数中编写你想要的排版与随时间（毫秒）变化的 CSS 动画。
+            </li>
+            <li><strong><span class="number-step">4</span>渲染成片</strong><br>
+                配置好音频 <code>voice.mp3</code> 和页面 <code>index.html</code> 后，执行一键渲染脚本：
+                <pre><code>./make_video.sh</code></pre>
+                脚本会启动无头浏览器，精准劫持时钟并逐帧截图，随后通过内置 FFmpeg 连同 <code>voice.mp3</code> 一起合并压制，自动截断音频，最终输出完美对齐的 1080x1920 高清 <code>output.mp4</code> 视频！
+            </li>
+        </ol>
+
     </div>
 </body>
 </html>
