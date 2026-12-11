@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <title>Native Video Engine Demo</title>
+    <title>科普：黑洞</title>
     <style>
         * {
             box-sizing: border-box;
@@ -13,23 +13,20 @@
             /* 1080x1920 的画布 */
             width: 1080px;
             height: 1920px;
-            background: linear-gradient(135deg, #09090B 0%, #181820 100%);
+            background: #000;
             color: white;
             font-family: -apple-system, system-ui, sans-serif;
             overflow: hidden;
             position: relative;
         }
 
-        /* 蜂窝网格背景层 */
-        .grid-bg {
+        /* 宇宙星空背景 */
+        .stars {
             position: absolute;
             inset: 0;
-            background-image:
-                linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
-            background-size: 40px 40px;
-            opacity: 0.5;
+            background: transparent url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"><circle cx="20" cy="20" r="1.5" fill="%23FFF" opacity="0.8"/><circle cx="150" cy="80" r="2" fill="%23FFF" opacity="0.5"/><circle cx="280" cy="300" r="1" fill="%23FFF" opacity="0.9"/><circle cx="350" cy="150" r="2.5" fill="%23FFF" opacity="0.4"/><circle cx="80" cy="250" r="1.5" fill="%23FFF" opacity="0.7"/></svg>') repeat;
             z-index: 1;
+            opacity: 0.6;
         }
 
         /* 核心内容容器 */
@@ -46,191 +43,185 @@
 
         /* 主标题 */
         h1 {
-            font-size: 90px;
+            font-size: 110px;
             font-weight: 800;
             text-align: center;
-            background: linear-gradient(90deg, #60A5FA, #A78BFA);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+            color: #F8FAFC;
+            text-shadow: 0 0 30px rgba(255,255,255,0.5);
             margin-bottom: 80px;
             opacity: 0;
             transform: translateY(50px);
         }
 
-        /* 场景容器，用于切换不同的展示画面 */
-        .scene {
-            width: 100%;
-            height: 1000px;
+        /* 黑洞本体效果 */
+        .blackhole-container {
+            width: 600px;
+            height: 600px;
             position: relative;
-        }
-
-        /* 步骤面板 */
-        .step-panel {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            background: rgba(255, 255, 255, 0.05);
-            border: 2px solid rgba(255,255,255,0.1);
-            border-radius: 40px;
-            padding: 60px;
+            margin-top: 100px;
             opacity: 0;
-            transform: scale(0.9);
-            backdrop-filter: blur(20px);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
+            transform: scale(0.1);
         }
 
-        .step-title {
-            font-size: 60px;
-            color: #A78BFA;
-            margin-bottom: 40px;
-            font-weight: bold;
-        }
-
-        .code-box {
-            background: #1E1E24;
-            border-radius: 20px;
-            padding: 40px;
-            width: 100%;
-            font-family: monospace;
-            font-size: 36px;
-            color: #A3E635;
-            box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
-            margin-bottom: 40px;
-        }
-
-        .step-desc {
-            font-size: 45px;
-            color: #D4D4D8;
-            line-height: 1.5;
-            text-align: center;
-        }
-
-        /* 光晕点 */
-        .glow {
+        .accretion-disk {
             position: absolute;
-            width: 800px;
-            height: 800px;
-            background: radial-gradient(circle, rgba(96, 165, 250, 0.15) 0%, transparent 70%);
-            top: -200px;
-            left: -200px;
+            top: 50%;
+            left: 50%;
+            width: 700px;
+            height: 200px;
+            margin-top: -100px;
+            margin-left: -350px;
             border-radius: 50%;
-            transition: all 1s;
+            background: conic-gradient(from 0deg, #F59E0B, #DC2626, #F59E0B);
+            filter: blur(25px);
+            opacity: 0.8;
+            transform: rotateX(70deg);
+        }
+
+        .event-horizon {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 300px;
+            height: 300px;
+            margin-top: -150px;
+            margin-left: -150px;
+            border-radius: 50%;
+            background: #000;
+            box-shadow: 0 0 50px 20px #DC2626, inset 0 0 20px 5px rgba(255,255,255,0.2);
+            z-index: 10;
+        }
+
+        /* 被吸入的光或物体 */
+        .particle {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: #FFF;
+            border-radius: 50%;
+            box-shadow: 0 0 20px #FFF;
+            opacity: 0;
+            z-index: 20;
+        }
+
+        /* 讲解文案 */
+        .desc-text {
+            position: absolute;
+            bottom: 250px;
+            width: 80%;
+            font-size: 55px;
+            color: #E2E8F0;
+            line-height: 1.6;
+            text-align: center;
+            opacity: 0;
+            text-shadow: 0 0 20px #000;
         }
     </style>
 </head>
 <body>
-    <div class="grid-bg"></div>
-    <div class="glow" id="glow"></div>
+    <div class="stars"></div>
 
     <div class="content">
-        <h1 id="title">原生视频引擎<br>快速上手指南</h1>
+        <h1 id="title">什么是黑洞？</h1>
 
-        <div class="scene">
-            <!-- 场景 1: 克隆代码 -->
-            <div class="step-panel" id="step1">
-                <div class="step-title">Step 1: 获取工具库</div>
-                <div class="code-box">
-                    > git clone https://github.com/YZY-xiaoyuer/ai-agents-capability.git<br>
-                    > cd ai-agents-capability
-                </div>
-                <div class="step-desc">将开源的能力实验库克隆到本地机器</div>
-            </div>
-
-            <!-- 场景 2: 环境安装 -->
-            <div class="step-panel" id="step2">
-                <div class="step-title">Step 2: 一键安装环境</div>
-                <div class="code-box" style="color: #60A5FA;">
-                    > cd tools/<br>
-                    > ./install_video_env.sh
-                </div>
-                <div class="step-desc">该脚本会自动配置 Node.js、Playwright 和 FFmpeg 等基础渲染依赖。</div>
-            </div>
-
-            <!-- 场景 3: 渲染成片 -->
-            <div class="step-panel" id="step3">
-                <div class="step-title">Step 3: 动画编码与渲染</div>
-                <div class="code-box" style="color: #F472B6;">
-                    > cd native-video-engine/<br>
-                    > ./make_video.sh<br><br>
-                    [✓] 逐帧捕获完成<br>
-                    [✓] FFmpeg 压制完成
-                </div>
-                <div class="step-desc">修改 index.html 制作属于你的动画，然后用引擎极速稳定压出 MP4！</div>
-            </div>
+        <div class="blackhole-container" id="blackhole">
+            <div class="accretion-disk" id="disk"></div>
+            <div class="event-horizon"></div>
+            <div class="particle" id="p1"></div>
+            <div class="particle" id="p2"></div>
         </div>
+
+        <div class="desc-text" id="desc1">它其实不是一个洞，<br>而是宇宙中引力极强的天体。</div>
+        <div class="desc-text" id="desc2">引力大到连光都无法逃脱！</div>
+        <div class="desc-text" id="desc3">任何靠近事件视界的物体，<br>都会被无情吞噬。</div>
     </div>
 
     <script>
-        // 总长约 23 秒 (edge-tts voice.mp3 时长为 22.2s)
         window.timelineUpdate = function(ms) {
             const sec = ms / 1000;
-
-            // 0 ~ 2s：大标题滑入
+            
+            // 标题: 0~1.5s 缓动滑入
             const title = document.getElementById('title');
-            if (sec > 0.5 && sec <= 2.5) {
-                const progress = (sec - 0.5) / 2;
-                const ease = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
+            if (sec > 0 && sec <= 1.5) {
+                const progress = sec / 1.5;
+                const ease = 1 - Math.pow(2, -10 * progress);
                 title.style.opacity = ease;
                 title.style.transform = `translateY(${50 - 50 * ease}px)`;
-            } else if (sec > 2.5) {
+            } else if (sec > 1.5) {
                 title.style.opacity = 1;
                 title.style.transform = `translateY(0)`;
             }
 
-            // 获取节点
-            const step1 = document.getElementById('step1');
-            const step2 = document.getElementById('step2');
-            const step3 = document.getElementById('step3');
-            const glow = document.getElementById('glow');
+            // 黑洞本体: 2.0~4.0s 放大出现
+            const bh = document.getElementById('blackhole');
+            const disk = document.getElementById('disk');
+            if (sec > 2.0 && sec <= 4.0) {
+                const progress = (sec - 2.0) / 2.0;
+                const ease = 1 - Math.pow(2, -10 * progress);
+                bh.style.opacity = ease;
+                bh.style.transform = `scale(${0.1 + 0.9 * ease})`;
+            } else if (sec > 4.0) {
+                bh.style.opacity = 1;
+                bh.style.transform = `scale(1)`;
+                // 吸积盘旋转效果模拟 (每秒转 45 度)
+                disk.style.transform = `rotateX(70deg) rotateZ(${(sec - 4) * 45}deg)`;
+            }
 
-            // 辅助函数：处理元素的淡入和淡出
-            function handleStep(element, timeIn, timeStay, timeOut) {
-                if (sec < timeIn) {
-                    element.style.opacity = 0;
-                    element.style.transform = 'scale(0.9) translateY(50px)';
-                } else if (sec >= timeIn && sec < timeIn + 1) {
-                    // 1秒淡入
-                    const p = sec - timeIn;
-                    const ease = 1 - Math.pow(2, -10 * p);
-                    element.style.opacity = ease;
-                    element.style.transform = `scale(${0.9 + 0.1 * ease}) translateY(${50 - 50 * ease}px)`;
-                } else if (sec >= timeIn + 1 && sec < timeStay) {
-                    // 保持
-                    element.style.opacity = 1;
-                    element.style.transform = 'scale(1) translateY(0)';
-                } else if (sec >= timeStay && sec < timeOut) {
-                    // 1秒淡出
-                    const p = (sec - timeStay) / (timeOut - timeStay);
-                    element.style.opacity = 1 - p;
-                    element.style.transform = `scale(${1 - 0.1 * p}) translateY(${-50 * p}px)`;
-                } else if (sec >= timeOut) {
-                    element.style.opacity = 0;
+            // 辅助函数: 文案切换
+            function handleText(el, tIn, tOut) {
+                if (sec < tIn || sec >= tOut) {
+                    el.style.opacity = 0;
+                    el.style.transform = 'translateY(20px)';
+                } else if (sec >= tIn && sec < tIn + 0.5) {
+                    const p = (sec - tIn) / 0.5;
+                    el.style.opacity = p;
+                    el.style.transform = `translateY(${20 - 20 * p}px)`;
+                } else if (sec >= tIn + 0.5 && sec < tOut - 0.5) {
+                    el.style.opacity = 1;
+                    el.style.transform = 'translateY(0)';
+                } else if (sec >= tOut - 0.5 && sec < tOut) {
+                    const p = (sec - (tOut - 0.5)) / 0.5;
+                    el.style.opacity = 1 - p;
+                    el.style.transform = `translateY(${-20 * p}px)`;
                 }
             }
 
-            // Step 1: 3s 进, 8s 开始退, 9s 退完 (对应音频: "第一步，克隆代码仓库")
-            handleStep(step1, 3, 8, 9);
+            handleText(document.getElementById('desc1'), 2.0, 7.0);
+            handleText(document.getElementById('desc2'), 7.5, 10.0);
+            handleText(document.getElementById('desc3'), 10.0, 14.0);
 
-            // Step 2: 9s 进, 15s 开始退, 16s 退完 (对应音频: "第二步，进入工具目录...")
-            handleStep(step2, 9, 15, 16);
-
-            // Step 3: 16s 进, 一直保持到结束 (对应音频: "第三步，使用HTML编写你的动画...")
-            handleStep(step3, 16, 25, 26);
-
-            // 动态移动背景光晕增加动感
-            if (sec > 3 && sec < 9) {
-                glow.style.transform = 'translate(0px, 0px)';
-                glow.style.background = 'radial-gradient(circle, rgba(96, 165, 250, 0.15) 0%, transparent 70%)';
-            } else if (sec >= 9 && sec < 16) {
-                glow.style.transform = 'translate(600px, 400px)';
-                glow.style.background = 'radial-gradient(circle, rgba(167, 139, 250, 0.15) 0%, transparent 70%)';
-            } else if (sec >= 16) {
-                glow.style.transform = 'translate(200px, 800px)';
-                glow.style.background = 'radial-gradient(circle, rgba(244, 114, 182, 0.15) 0%, transparent 70%)';
+            // 粒子被吸入特效 (7.5s - 13.5s)
+            const p1 = document.getElementById('p1');
+            const p2 = document.getElementById('p2');
+            
+            function swallowParticle(el, tIn, tEnd, startX, startY) {
+                if (sec < tIn) {
+                    el.style.opacity = 0;
+                } else if (sec >= tIn && sec <= tEnd) {
+                    const progress = (sec - tIn) / (tEnd - tIn); // 0 to 1
+                    // easeInQuart 模拟引力加速
+                    const ease = progress * progress * progress * progress;
+                    
+                    // 从边缘被吸入中心 (150, 150) 是黑洞视界的左上角加上半径
+                    const centerX = 290;
+                    const centerY = 290;
+                    
+                    const currentX = startX + (centerX - startX) * ease;
+                    const currentY = startY + (centerY - startY) * ease;
+                    
+                    el.style.opacity = progress < 0.9 ? 1 : (1 - (progress - 0.9) * 10);
+                    el.style.left = `${currentX}px`;
+                    el.style.top = `${currentY}px`;
+                    el.style.transform = `scale(${1 - ease})`;
+                } else {
+                    el.style.opacity = 0;
+                }
             }
+
+            // 粒子1从左上被吸入
+            swallowParticle(p1, 7.5, 9.5, -200, -200);
+            // 粒子2从右下被吸入
+            swallowParticle(p2, 10.0, 12.5, 800, 800);
         };
     </script>
 </body>
